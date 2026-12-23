@@ -782,7 +782,7 @@ main {
   song.loop = true;
   song.preload = "none"; // only download it when someone presses play
   song.volume = 0;
-  const MAX_VOL = 0.4; // 40% volume
+  const MAX_VOL = 0.2; // 20% volume
   let playing = false, fadeTimer = 0;
   function fade(to, ms, done) {
     clearInterval(fadeTimer);
