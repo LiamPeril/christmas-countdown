@@ -399,7 +399,14 @@ main {
       clearInterval(timer);
       $("tagline").textContent = "Merry Christmas :>";
       $("srText").textContent = "Merry Christmas! The countdown has finished.";
+      openGift();
     }
+  }
+  // after the countdown: the button opens the Christmas page
+  function openGift() {
+    const b = $("soon");
+    b.textContent = "OPEN ME \u2661";
+    b.dataset.open = "1";
   }
   render();
   timer = setInterval(render, 200);
@@ -408,6 +415,7 @@ main {
   const soon = $("soon"), hint = $("hint");
   let hintTimer;
   soon.addEventListener("click", () => {
+    if (soon.dataset.open) { location.href = "for-sophia/"; return; }
     soon.classList.remove("nudge");
     void soon.offsetWidth;
     soon.classList.add("nudge");
