@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A live countdown to Christmas noon, UAE time.">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<title>Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Outfit:wght@300;400;500&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: one quiet centred column. Small holly, four dark flip cards, one line, one outline button, light snowfall on a deep violet night. */
+:root {
+  --night-1: #0b0612;
+  --night-2: #150b22;
+  --night-3: #221236;
+  --snow: #e9e1f7;
+  --card-top: #23163a;
+  --card-bot: #1c1130;
+  --card-edge: rgba(200, 175, 255, .08);
+  --digit: #e6dcfa;
+  --seam: rgba(5, 2, 10, .6);
+  --soft: rgba(214, 200, 240, .55);
+  --text: rgba(232, 222, 250, .82);
+  --line: rgba(200, 175, 255, .28);
+  --line-hover: rgba(214, 196, 255, .7);
+  --leaf: #8f7bb8;
+  --berry: #c86a9c;
+  --hex: #ff3b4e;
+  --hex-glow: rgba(255, 50, 70, .55);
+  --hex-light: #ff9aa5;
+  --mind: #ffd23a;
+  --mind-glow: rgba(255, 214, 70, .55);
+  --mind-light: #fff3a8;
+  --heart: #ff5c8a;
+  --heart-light: #ffd1df;
+  --pixel: "Press Start 2P", "Courier New", monospace;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --ui: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(170deg, var(--night-1) 0%, var(--night-2) 55%, var(--night-3) 100%) fixed, var(--night-2);
+  color: var(--text);
+  font-family: var(--ui);
+  overflow-x: hidden;
+}
+
+#snow { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+main {
+  position: relative; z-index: 2;
+  min-height: 100%;
+  display: grid; place-items: center;
+  padding-block: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 5vh, 48px); text-align: center; }
+
+/* entrance: starts visible, settles into place */
+.rise { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.rise:nth-child(2) { animation-delay: .08s; }
+.rise:nth-child(3) { animation-delay: .16s; }
+.rise:nth-child(4) { animation-delay: .24s; }
+@keyframes rise { from { opacity: .3; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.holly { width: 30px; height: auto; display: block; opacity: .85; }
+.holly .leaf { fill: var(--leaf); }
+.holly .berry { fill: var(--berry); }
+
+/* ---- flip cards ---- */
+.flips { --w: clamp(62px, 18vw, 118px); --h: calc(var(--w) * 1.2); --r: calc(var(--w) * .1);
+  display: flex; gap: clamp(8px, 2vw, 16px); }
+.unit { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lbl { font-size: clamp(.6rem, 1.7vw, .7rem); font-weight: 400; letter-spacing: .28em; text-transform: uppercase; color: var(--soft); padding-left: .28em; }
+
+.card {
+  position: relative;
+  width: var(--w); height: var(--h);
+  border-radius: var(--r);
+  perspective: calc(var(--h) * 4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 0 0 1px var(--card-edge);
+  color: var(--digit);
+  font-weight: 300;
+  font-size: calc(var(--h) * .52);
+  font-variant-numeric: tabular-nums;
+}
+.card::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 1px; background: var(--seam); z-index: 3;
+}
+.half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; }
+.half span {
+  position: absolute; left: 0; right: 0; height: var(--h);
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.top, .flap .front { background: var(--card-top); border-radius: var(--r) var(--r) 0 0; }
+.bottom, .flap .back { background: var(--card-bot); border-radius: 0 0 var(--r) var(--r); }
+.top { top: 0; }
+.top span { top: 0; }
+.bottom { bottom: 0; }
+.bottom span { bottom: 0; }
+
+.flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 50%; z-index: 2;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  animation: flip .6s cubic-bezier(.5, 0, .3, 1) forwards;
+}
+.flap .half { top: 0; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flap .front span { top: 0; }
+.flap .back { transform: rotateX(180deg); }
+.flap .back span { bottom: 0; }
+/* light falling across the flap as it turns */
+.flap .front::after, .flap .back::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.flap .front::after { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .35)); animation: shadeIn .6s ease-in forwards; }
+.flap .back::after { background: rgba(255, 255, 255, .06); animation: shadeOut .6s ease-out forwards; }
+@keyframes flip { from { transform: rotateX(0deg); } to { transform: rotateX(-180deg); } }
+@keyframes shadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---- line + button ---- */
+.foot { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.tagline {
+  margin: 0;
+  font-family: var(--display); font-style: italic; font-weight: 400;
+  font-size: clamp(1.15rem, 3.4vw, 1.45rem);
+  color: var(--text);
+}
+.soon {
+  appearance: none; cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  font: 400 .72rem/1 var(--ui);
+  letter-spacing: .3em;
+  padding: 14px 26px 14px calc(26px + .3em);
+  transition: border-color .35s ease, color .35s ease, letter-spacing .35s ease;
+}
+.soon:hover { border-color: var(--line-hover); color: var(--snow); letter-spacing: .34em; }
+.soon:focus-visible { outline: 1px solid var(--line-hover); outline-offset: 4px; }
+.soon.nudge { animation: nudge .4s ease; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+.hint { margin: -8px 0 0; min-height: 1.2em; font-size: .75rem; letter-spacing: .06em; color: var(--soft); opacity: 0; transform: translateY(-4px); transition: opacity .3s ease, transform .3s ease; }
+.hint.show { opacity: 1; transform: none; }
+
+/* ---- floating pixel characters (Wanda + Vision) ---- */
+.witch {
+  position: fixed; z-index: 3; left: 0; top: 0;
+  display: flex; flex-direction: column; align-items: center;
+  will-change: transform;
+  --head: 14px;              /* room the hat needs above the character */
+  --power: var(--hex);
+  --aura: var(--hex-glow);
+}
+.witch.is-vision { --head: 22px; --power: var(--mind); --aura: var(--mind-glow); }
+.face { position: relative; display: block; }
+.is-wanda .face { width: 87px; height: 90px; }   /* 29 x 30 sprite pixels x 3 */
+.is-vision .face { width: 69px; height: 69px; }  /* 23 x 23 sprite pixels x 3 */
+.face.flip { transform: scaleX(-1); }
+.witch-btn { appearance: none; background: none; border: 0; padding: 6px; cursor: pointer; display: block; }
+.witch-btn:focus-visible { outline: 1px dashed var(--line-hover); outline-offset: 2px; }
+.lean { display: block; }
+.bob { position: relative; display: block; animation: bob 1.6s steps(1, end) infinite; }
+.sprite { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; animation: aura 1.2s steps(1, end) infinite; }
+.hat { position: absolute; width: 42px; height: 27px; image-rendering: pixelated; transform-origin: 60% 100%; animation: hatwobble 1.6s steps(1, end) infinite; }
+.is-wanda .hat { left: 24px; top: -12px; }
+.is-vision .hat { left: 15px; top: -21px; }
+.hexbit { position: absolute; width: 3px; height: 3px; background: var(--power); box-shadow: 0 0 4px var(--aura); pointer-events: none; animation: hexbit var(--life, 1s) steps(4, end) forwards; }
+/* 8-frame click: each keyframe below is one held frame */
+.witch-btn.casting .bob { animation: cast8 .72s steps(1, end); }
+.witch.love .bob { animation: lovehop .6s steps(1, end) 3; }
+.sigil {
+  position: absolute; left: 50%; top: 58%;
+  width: 135px; height: 135px; /* 45 grid pixels x 3 */
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(0 0 3px var(--aura));
+}
+.heart {
+  position: absolute; left: 50%; top: calc(-1 * var(--head) - 22px);
+  width: 21px; height: 18px; /* 7 x 6 pixels x 3 */
+  image-rendering: pixelated; pointer-events: none;
+  opacity: 0; transform: translateX(-50%);
+  filter: drop-shadow(0 0 4px var(--heart));
+}
+.witch.love .heart { animation: heartpop 4s steps(1, end) forwards; }
+.shadow { width: 38px; height: 6px; border-radius: 50%; background: rgba(0, 0, 0, .5); animation: shadow 1.6s steps(1, end) infinite; }
+.bubble {
+  position: absolute; right: 4px; bottom: calc(100% + var(--head));
+  width: max-content; max-width: min(220px, 70vw);
+  padding: 10px 12px;
+  background: var(--card-top); color: var(--digit);
+  border: 2px solid var(--line-hover);
+  font: 9px/1.8 var(--pixel); text-align: left;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .2s steps(2, end), transform .2s steps(2, end);
+  pointer-events: none;
+}
+.bubble::after { content: ""; position: absolute; right: 26px; bottom: -8px; width: 8px; height: 6px; background: var(--line-hover); }
+.bubble.show { opacity: 1; transform: none; }
+.witch.anchor-left .bubble { right: auto; left: 4px; }
+.witch.anchor-left .bubble::after { right: auto; left: 26px; }
+.witch.below .bubble { bottom: auto; top: calc(100% + 6px); }
+.witch.below .bubble::after { bottom: auto; top: -8px; }
+.witch.love:not(.below) .bubble { bottom: calc(100% + var(--head) + 26px); }
+.witch.love .bubble { border-color: var(--heart); }
+.witch.love .bubble::after { background: var(--heart); }
+
+@keyframes bob { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-3px); } 50% { transform: translateY(-6px); } }
+@keyframes shadow { 0%, 100% { transform: scaleX(1); opacity: .6; } 25%, 75% { transform: scaleX(.86); opacity: .45; } 50% { transform: scaleX(.72); opacity: .3; } }
+@keyframes aura { 0%, 100% { filter: drop-shadow(0 0 2px var(--aura)); } 50% { filter: drop-shadow(0 0 6px var(--aura)); } }
+@keyframes hatwobble { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-6deg); } }
+@keyframes hexbit { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }
+@keyframes cast8 {
+  0%    { transform: translateY(3px) scale(1.12, .88); }                                        /* 1 crouch */
+  12.5% { transform: translateY(-6px) scale(.9, 1.12); }                                        /* 2 spring */
+  25%   { transform: translateY(-12px) scale(1); filter: brightness(1.3); }                     /* 3 rise */
+  37.5% { transform: translateY(-15px) scale(1.06); filter: brightness(2.2); }                  /* 4 flash */
+  50%   { transform: translateY(-15px) scale(1.06); filter: drop-shadow(0 0 12px var(--power)); } /* 5 glow */
+  62.5% { transform: translateY(-9px) scale(1.03); filter: drop-shadow(0 0 6px var(--power)); }  /* 6 drift down */
+  75%   { transform: translateY(0) scale(1.1, .9); }                                            /* 7 land */
+  87.5% { transform: translateY(-3px) scale(.97, 1.03); }                                       /* 8 settle */
+  100%  { transform: none; filter: none; }
+}
+@keyframes lovehop { 0%, 100% { transform: none; } 33% { transform: translateY(-6px); } 66% { transform: translateY(-3px); } }
+@keyframes heartpop {
+  0%   { opacity: 1; transform: translateX(-50%) scale(.5); }
+  4%   { transform: translateX(-50%) scale(1.3); }
+  8%   { transform: translateX(-50%) scale(1); }
+  25%  { transform: translateX(-50%) translateY(-3px) scale(1.15); }
+  33%  { transform: translateX(-50%) scale(1); }
+  50%  { transform: translateX(-50%) translateY(-3px) scale(1.15); }
+  58%  { transform: translateX(-50%) scale(1); }
+  75%  { transform: translateX(-50%) translateY(-3px) scale(1.15); }
+  83%  { opacity: 1; transform: translateX(-50%) scale(1); }
+  92%  { opacity: .5; transform: translateX(-50%) translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-9px) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .soon.nudge, .bob, .shadow, .sprite, .hat, .witch-btn.casting .bob, .witch.love .bob, .witch.love .heart { animation: none; }
+  .witch.love .heart { opacity: 1; }
+  .sigil { display: none; }
+  .bubble { transition: none; }
+  .soon, .hint { transition: none; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main>
+  <div class="stage">
+    <svg class="holly rise" viewBox="-22 -10 44 18" aria-hidden="true">
+      <path class="leaf" d="M-1 0 C -6 -7 -15 -7 -21 -2 C -17 -1 -16 2 -13 2 C -10 4 -5 3 -1 0 Z"/>
+      <path class="leaf" d="M1 0 C 6 -7 15 -7 21 -2 C 17 -1 16 2 13 2 C 10 4 5 3 1 0 Z"/>
+      <circle class="berry" cx="-2.6" cy="-1.8" r="2.6"/>
+      <circle class="berry" cx="2.6" cy="-1.8" r="2.6"/>
+      <circle class="berry" cx="0" cy="2.2" r="2.6"/>
+    </svg>
+
+    <div class="flips rise" aria-hidden="true">
+      <div class="unit"><div class="card" id="cd"></div><span class="lbl">Days</span></div>
+      <div class="unit"><div class="card" id="ch"></div><span class="lbl">Hours</span></div>
+      <div class="unit"><div class="card" id="cm"></div><span class="lbl">Mins</span></div>
+      <div class="unit"><div class="card" id="cs"></div><span class="lbl">Secs</span></div>
+    </div>
+
+    <div class="foot rise">
+      <p class="tagline" id="tagline">Wait till Christmas :&gt;</p>
+      <!-- Later: swap this button for <a class="soon" href="https://your-next-site">COMING SOON</a> -->
+      <button type="button" class="soon" id="soon">COMING SOON</button>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
+
+    <span class="sr-only" id="srText" aria-live="polite"></span>
+  </div>
+</main>
+
+<div class="witch is-wanda" id="wandaWrap">
+  <canvas class="heart" width="7" height="6" aria-hidden="true"></canvas>
+  <div class="bubble" aria-live="polite"></div>
+  <button type="button" class="witch-btn" aria-label="Wanda in a Santa hat. Click to hear what she says.">
+    <span class="lean"><span class="bob"><span class="face"><img class="sprite" alt="" width="29" height="30" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB0AAAAeCAYAAADQBxWhAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF8SURBVEhL3ZRNSsRQEISznwEHDLNxq7jzEt4g4BG8gjtv4gVyCNeCq1l5nUi1U2+qO51E5UXRgib9/urr90Oa5g9oiB1BS+Nf1nC/28F0MmS8msyU8Xp34WINqANmYPbVgjpTwrJ8NSjy4dBbKIztGtDR8cG8vzmzIFyLWA0KPTeNBdr2HYZ/AiW4HCfF/NBXAUIOqo/o5enRgu0jsAoUclC04wPSvk+D++12amIx0yOWXVncbjajIqIRNOKgI3SOjPRBAaR5Nn/G+yQZNLPzdu9MYE6YfiMU63giKZAdHHzbfyxgwECqTqE6TiADfgouBSiQwUXhfpagNkeBDLdjrUAn6WQ1XIIu+Ti/bLcBapCHtrVv13WuTfCURyj+BIR0kUx2jwihd6ePKRavvgWsFXBAQ4F8KJdX16Ncjzl6RAZz18GJUIQCkuXZ3aqfcopwFNqOu9SdZnkGTfymJQV8a5fUImhGNLSd8WeheQaspTnoavoVKKSQHwFW0zuErekn2go6XwAAAABJRU5ErkJggg=="><canvas class="hat" width="14" height="9"></canvas></span></span></span>
+  </button>
+  <span class="shadow" aria-hidden="true"></span>
+</div>
+
+<div class="witch is-vision" id="visionWrap">
+  <canvas class="heart" width="7" height="6" aria-hidden="true"></canvas>
+  <div class="bubble" aria-live="polite"></div>
+  <button type="button" class="witch-btn" aria-label="Vision in a Santa hat. Click to hear what he says.">
+    <span class="lean"><span class="bob"><span class="face"><img class="sprite" alt="" width="23" height="23" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABcAAAAXCAYAAADgKtSgAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAFlSURBVEhLtVMxTsNAEFwqHkBLRYXcu4yEKCwh0VC5RYrED/IJ+AC/yAfS8AFekL8s2vXNeu58JsYJJ42s3O3OzM1tRJYtncHZS2X3NKBv8++ZAk7yKZvAJQWc8CDPAfutKqr65V8XXCEQrpmcBXC2jjxdHSSPcuuAAPYuQm5L9keHO94fh70V5Lb+jXxoSu7L3Bl/Iffi948BcM+Zc/ZhYoGAvtzdO74PErD9mAy7Sd8GsRlAzymBaPbirnFAYIKuGepSz2/kTvJ2dROkIdY1vp+dgyzV4nxOYGwmd3HlRAC3FIPjJLkVWJb0lw5nuD7HhRq8BxmbrCDOyJEnosB3zDh65sZSXx+uR0IR3W5z5xOB5DzqEognJ7dCfEEc01AIRDxJgPuZPA6yQ4qDH5AfmOOpcpSucT17HH8guC2j6tuxhiKpkqOAH4cnoGzEZNWGICOvkVYmIENZUxOJ3BeAV3lWg/wAGFs4CjjtEGAAAAAASUVORK5CYII="><canvas class="hat" width="14" height="9"></canvas></span></span></span>
+  </button>
+  <span class="shadow" aria-hidden="true"></span>
+</div>
+
+<script>
+(() => {
+  // 25 Dec 2026, 12:00 in the UAE (UTC+4) = 08:00 UTC
+  const TARGET = Date.UTC(2026, 11, 25, 8, 0, 0);
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- flip cards ----
+  function makeCard(el) {
+    el.innerHTML = '<div class="half top"><span></span></div><div class="half bottom"><span></span></div>';
+    return { el, top: el.querySelector(".top span"), bottom: el.querySelector(".bottom span"), val: null };
+  }
+  function setCard(c, v) {
+    if (c.val === v) return;
+    const old = c.val;
+    c.val = v;
+    c.el.querySelectorAll(".flap").forEach((f) => f.remove());
+    if (old === null || reduce || document.hidden) {
+      c.top.textContent = v; c.bottom.textContent = v;
+      return;
+    }
+    c.top.textContent = v;
+    c.bottom.textContent = old;
+    const flap = document.createElement("div");
+    flap.className = "flap";
+    flap.innerHTML = `<div class="half front"><span>${old}</span></div><div class="half back"><span>${v}</span></div>`;
+    c.el.appendChild(flap);
+    flap.addEventListener("animationend", (e) => {
+      if (e.target !== flap) return; // ignore the shading animations on children
+      c.bottom.textContent = v;
+      flap.remove();
+    });
+  }
+  const cards = { d: makeCard($("cd")), h: makeCard($("ch")), m: makeCard($("cm")), s: makeCard($("cs")) };
+
+  // ---- countdown ----
+  let lastSec = -1, finished = false, timer;
+  function render() {
+    const diff = Math.max(0, TARGET - Date.now());
+    const total = Math.ceil(diff / 1000);
+    if (total === lastSec) return;
+    lastSec = total;
+    const d = Math.floor(total / 86400);
+    const h = Math.floor((total % 86400) / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    setCard(cards.d, pad(d));
+    setCard(cards.h, pad(h));
+    setCard(cards.m, pad(m));
+    setCard(cards.s, pad(s));
+    if (s === 0 || !$("srText").textContent) {
+      $("srText").textContent = `${d} days, ${h} hours, ${m} minutes until Christmas noon, UAE time`;
+    }
+    if (diff === 0 && !finished) {
+      finished = true;
+      clearInterval(timer);
+      $("tagline").textContent = "Merry Christmas :>";
+      $("srText").textContent = "Merry Christmas! The countdown has finished.";
+    }
+  }
+  render();
+  timer = setInterval(render, 200);
+
+  // ---- coming soon button (placeholder until the next site exists) ----
+  const soon = $("soon"), hint = $("hint");
+  let hintTimer;
+  soon.addEventListener("click", () => {
+    soon.classList.remove("nudge");
+    void soon.offsetWidth;
+    soon.classList.add("nudge");
+    hint.textContent = "nu uh not yet";
+    hint.classList.add("show");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove("show"), 2200);
+  });
+
+  // =====================================================================
+  // Floating pixel characters
+  // =====================================================================
+  const PX = 3;               // screen pixels per sprite pixel
+  const EDGE = 8;             // gap kept from the screen edges
+  const FRAME_MS = 1000 / 10; // characters are redrawn 10 times a second, like sprites
+  const snap = (v) => Math.round(v / PX) * PX;
+  const css = getComputedStyle(document.documentElement);
+  const tok = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+
+  // small pixel patterns drawn onto canvases
+  function drawPattern(canvas, rows, pal) {
+    const g = canvas.getContext("2d");
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); }
+    }));
+  }
+  const HAT = [
+    "..........WW..",
+    ".........RWW..",
+    "........RRR...",
+    ".......RRRR...",
+    ".....RRRRRR...",
+    "...RRRRRRRRR..",
+    ".RRRRRRRRRRRR.",
+    "WWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWW"
+  ];
+  const HAT_PAL = { R: "#d23a4a", W: "#f4eefc" };
+  const HEART = [
+    ".XX.XX.",
+    "XLXXXXX",
+    "XXXXXXX",
+    ".XXXXX.",
+    "..XXX..",
+    "...X..."
+  ];
+  const HEART_PAL = { X: tok("--heart", "#ff5c8a"), L: tok("--heart-light", "#ffd1df") };
+
+  // ---- pixel sigils: drawn on a 45x45 grid, one stage per click frame ----
+  const SIG = 45, SC = 22;
+  const dot = (g, x, y) => g.fillRect(Math.round(x), Math.round(y), 1, 1);
+  function pixLine(g, x0, y0, x1, y1) {
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      g.fillRect(x0, y0, 1, 1);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  function pixRing(g, r, portion) {
+    const n = Math.ceil(2 * Math.PI * r * 1.5);
+    for (let i = 0; i < n * portion; i++) {
+      const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+      dot(g, SC + Math.cos(a) * r, SC + Math.sin(a) * r);
+    }
+  }
+  function polygon(g, points, step, radius, spin) {
+    const pts = Array.from({ length: points }, (_, i) => {
+      const a = -Math.PI / 2 + spin + (i * 2 * Math.PI) / points;
+      return [SC + Math.cos(a) * radius, SC + Math.sin(a) * radius];
+    });
+    for (let i = 0; i < points; i++) {
+      const p = pts[i], q = pts[(i + step) % points];
+      pixLine(g, p[0], p[1], q[0], q[1]);
+    }
+  }
+  // stage 0: outer ring half drawn · 1: both rings · 2: inner design · 3: spin · 4-5: spin and fade
+  function drawSigil(g, stage, style, main, light) {
+    g.clearRect(0, 0, SIG, SIG);
+    const spin = Math.max(0, stage - 2) * (Math.PI * 2 / 28);
+    g.globalAlpha = stage === 4 ? 0.55 : stage === 5 ? 0.25 : 1;
+    g.fillStyle = main;
+    pixRing(g, 21, stage === 0 ? 0.5 : 1);
+    if (stage >= 1) pixRing(g, 17, 1);
+    if (stage < 2) return;
+    if (style === "hex") {
+      // Wanda: seven-point star, with rune marks turning the other way
+      g.fillStyle = light;
+      polygon(g, 7, 3, 16, spin);
+      g.fillStyle = main;
+      for (let i = 0; i < 14; i++) {
+        const a = -spin + (i * Math.PI) / 7;
+        const radii = i % 2 ? [19] : [18, 19, 20];
+        for (const r of radii) dot(g, SC + Math.cos(a) * r, SC + Math.sin(a) * r);
+      }
+    } else {
+      // Vision: two crossed squares, with a ring of dots turning the other way
+      g.fillStyle = light;
+      polygon(g, 4, 1, 16, spin);
+      polygon(g, 4, 1, 16, spin + Math.PI / 4);
+      g.fillStyle = main;
+      for (let i = 0; i < 16; i++) {
+        const a = -spin + (i * Math.PI) / 8;
+        dot(g, SC + Math.cos(a) * 19, SC + Math.sin(a) * 19);
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = spin + (i * Math.PI) / 4;
+        for (const r of [5, 6, 7]) dot(g, SC + Math.cos(a) * r, SC + Math.sin(a) * r);
+      }
+    }
+    g.fillStyle = light;
+    dot(g, SC, SC); dot(g, SC - 1, SC); dot(g, SC + 1, SC); dot(g, SC, SC - 1); dot(g, SC, SC + 1);
+  }
+
+  // ---- character setup ----
+  function setupChar(wrapId, opts) {
+    const wrap = $(wrapId);
+    const c = Object.assign({
+      wrap,
+      btn: wrap.querySelector(".witch-btn"),
+      bubble: wrap.querySelector(".bubble"),
+      face: wrap.querySelector(".face"),
+      bob: wrap.querySelector(".bob"),
+      w: 0, h: 0, px: 0, py: 0, tx: 0, ty: 0, vx: 0, vy: 0,
+      pauseUntil: 0, seeking: false, pool: [], bubbleTimer: 0, loveTimer: 0
+    }, opts);
+    drawPattern(wrap.querySelector(".hat"), HAT, HAT_PAL);
+    drawPattern(wrap.querySelector(".heart"), HEART, HEART_PAL);
+    c.btn.addEventListener("click", () => {
+      if (!c.pool.length) c.pool = c.lines.slice().sort(() => Math.random() - 0.5);
+      let line = c.pool.pop();
+      if (line === c.bubble.textContent && c.pool.length) line = c.pool.pop();
+      say(c, line, 4000);
+      burst(c);
+      c.pauseUntil = performance.now() + 4000; // stops to talk
+    });
+    // hand control back to the idle bob once the 8 click frames finish
+    c.bob.addEventListener("animationend", (e) => {
+      if (e.animationName === "cast8") c.btn.classList.remove("casting");
+    });
+    return c;
+  }
+
+  function say(c, text, ms) {
+    c.bubble.textContent = text;
+    c.bubble.classList.add("show");
+    clearTimeout(c.bubbleTimer);
+    c.bubbleTimer = setTimeout(() => c.bubble.classList.remove("show"), ms);
+  }
+
+  // small bits of magic drifting away from the character
+  function magicBit(c, origin, spread) {
+    const b = document.createElement("span");
+    b.className = "hexbit";
+    const dir = origin.dir || (Math.random() < 0.5 ? -1 : 1);
+    b.style.left = snap(origin.x + (Math.random() - 0.5) * 8) + "px";
+    b.style.top = snap(origin.y + (Math.random() - 0.5) * 10) + "px";
+    b.style.setProperty("--dx", snap(dir * (4 + Math.random() * 14 * spread)) + "px");
+    b.style.setProperty("--dy", snap(-(6 + Math.random() * 22 * spread)) + "px");
+    b.style.setProperty("--life", (0.8 + Math.random() * 0.6 * spread).toFixed(2) + "s");
+    b.addEventListener("animationend", () => b.remove(), { once: true });
+    c.face.appendChild(b);
+  }
+
+  function castSigil(c) {
+    c.face.querySelectorAll(".sigil").forEach((s) => s.remove());
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = SIG;
+    cv.className = "sigil";
+    c.face.prepend(cv); // behind the character
+    const g = cv.getContext("2d");
+    const FRAME = 90; // one of the 8 click frames
+    let stage = 0;
+    setTimeout(function next() {
+      if (stage > 5) { cv.remove(); return; }
+      drawSigil(g, stage++, c.sigil, c.colors[0], c.colors[1]);
+      setTimeout(next, FRAME);
+    }, FRAME * 2); // starts on frame 3, as they rise
+  }
+
+  function burst(c) {
+    if (reduce) return;
+    for (let i = 0; i < 18; i++) magicBit(c, c.origins[i % c.origins.length], 2.2);
+    castSigil(c);
+    c.btn.classList.remove("casting");
+    void c.btn.offsetWidth;
+    c.btn.classList.add("casting");
+  }
+
+  const wanda = setupChar("wandaWrap", {
+    sigil: "hex",
+    colors: [tok("--hex", "#ff3b4e"), tok("--hex-light", "#ff9aa5")],
+    origins: [{ x: 4.5 * PX, y: 17 * PX, dir: -1 }, { x: 24.5 * PX, y: 17 * PX, dir: 1 }], // her hands
+    topRoom: 40,
+    lines: [
+      "I could bend reality so it's Christmas right now. ...Fine. I'll wait like everyone else.",
+      "The red glow? It's festive. Mostly.",
+      "I put up every decoration in this house. Didn't touch a single one.",
+      "Hot cocoa, a warm blanket, a quiet house. That's the only spell I need tonight.",
+      "Careful. I hex people who peek at their presents early.",
+      "Snow, lights, the people I love close by. Some magic doesn't need a spell.",
+      "Ask nicely and I might make the seconds go a little faster.",
+      "I made the snow. Don't tell anyone, they think it's the weather.",
+      "Every year I promise not to use magic on Christmas. Every year I break it.",
+      "Nu uh. That button isn't ready. Not even for me.",
+      "I miss my boys :(",
+      "Watch WandaVision !!",
+      "I'm going to hex you.",
+      "I love being Glamour."
+    ]
+  });
+
+  const vision = setupChar("visionWrap", {
+    sigil: "mind",
+    colors: [tok("--mind", "#ffd23a"), tok("--mind-light", "#fff3a8")],
+    origins: [{ x: 14.5 * PX, y: 3.5 * PX, dir: 0 }], // the gem on his forehead
+    topRoom: 48,
+    lines: [
+      "I have calculated exactly when Christmas arrives. It's on the cards above. I check them often.",
+      "I phased through the chimney. Apparently that is not the traditional entrance.",
+      "Wanda asked me to hang the tinsel. Every strand is exactly two centimetres apart.",
+      "Humans wrap gifts only to unwrap them. I find this... delightful.",
+      "I don't need to eat. But I would very much like to try the gingerbread.",
+      "Snow is only frozen water. And yet it feels like much more than that.",
+      "Mistletoe. I've read about it. I'm waiting for the right moment.",
+      "I knitted a sweater. It is very red. Most of my things are.",
+      "That button isn't ready. I checked. Twice.",
+      "Merry Christmas is a strange phrase. I like it very much."
+    ]
+  });
+  const chars = [wanda, vision];
+
+  // idle magic: sparks off her hands, glints off his gem
+  if (!reduce) {
+    let h = 0;
+    setInterval(() => { if (!document.hidden) magicBit(wanda, wanda.origins[h++ % 2], 1); }, 220);
+    setInterval(() => { if (!document.hidden) magicBit(vision, vision.origins[0], 0.8); }, 420);
+  }
+
+  // ---- movement ----
+  function measure(c) { c.w = c.wrap.offsetWidth; c.h = c.wrap.offsetHeight; }
+  function bounds(c) {
+    return {
+      minX: EDGE, minY: EDGE + c.topRoom, // leave room above for the heart
+      maxX: Math.max(EDGE, innerWidth - c.w - EDGE),
+      maxY: Math.max(EDGE + c.topRoom, innerHeight - c.h - EDGE)
+    };
+  }
+  function pickTarget(c) {
+    const b = bounds(c);
+    c.tx = b.minX + Math.random() * (b.maxX - b.minX);
+    c.ty = b.minY + Math.random() * (b.maxY - b.minY);
+  }
+  function place(c) {
+    const b = bounds(c);
+    c.px = Math.min(Math.max(c.px, b.minX), b.maxX);
+    c.py = Math.min(Math.max(c.py, b.minY), b.maxY);
+    c.wrap.style.transform = `translate(${snap(c.px)}px, ${snap(c.py)}px)`;
+    c.wrap.classList.toggle("anchor-left", c.px + c.w / 2 < innerWidth / 2);
+    c.wrap.classList.toggle("below", c.py < 120);
+  }
+  const centre = (c) => ({ x: c.px + c.w / 2, y: c.py + c.h / 2 });
+
+  function stepChar(c, now, dt) {
+    if (now > c.pauseUntil) {
+      const dx = c.tx - c.px, dy = c.ty - c.py, dist = Math.hypot(dx, dy);
+      if (dist < 6) {
+        if (c.seeking) { c.vx *= 0.5; c.vy *= 0.5; }                 // wait at the meeting spot
+        else { c.pauseUntil = now + 700 + Math.random() * 1800; pickTarget(c); } // hang in the air
+      } else {
+        const speed = Math.min(c.seeking ? 80 : 60, dist * 1.2);    // ease in on arrival
+        const k = Math.min(1, dt * 1.6);
+        c.vx += ((dx / dist) * speed - c.vx) * k;
+        c.vy += ((dy / dist) * speed - c.vy) * k;
+      }
+    } else {
+      const damp = Math.pow(0.04, dt);
+      c.vx *= damp; c.vy *= damp;
+    }
+    c.px += c.vx * dt; c.py += c.vy * dt;
+  }
+
+  // ---- Wanda and Vision find each other now and then ----
+  const MEET_DIST = 120;
+  let nextMeet = performance.now() + 12000 + Math.random() * 10000;
+  let loveCooldown = performance.now() + 8000;
+  let meetStart = 0;
+
+  function startMeet(now) {
+    const a = centre(wanda), b = centre(vision);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const side = a.x <= b.x ? -1 : 1; // keep whoever is on the left on the left
+    wanda.tx = mid.x + side * 45 - wanda.w / 2;  wanda.ty = mid.y - wanda.h / 2;
+    vision.tx = mid.x - side * 45 - vision.w / 2; vision.ty = mid.y - vision.h / 2;
+    wanda.seeking = vision.seeking = true;
+    meetStart = now;
+  }
+
+  function fallInLove(now) {
+    loveCooldown = now + 30000;
+    nextMeet = now + 30000 + Math.random() * 15000;
+    const wandaOnLeft = centre(wanda).x <= centre(vision).x;
+    // turn to face each other (unflipped = facing right)
+    wanda.face.classList.toggle("flip", !wandaOnLeft);
+    vision.face.classList.toggle("flip", wandaOnLeft);
+    for (const c of chars) {
+      c.seeking = false;
+      c.vx = c.vy = 0;
+      c.pauseUntil = now + 4200;
+      say(c, "I love you", 4000);
+      c.wrap.classList.remove("love");
+      void c.wrap.offsetWidth;
+      c.wrap.classList.add("love");
+      clearTimeout(c.loveTimer);
+      c.loveTimer = setTimeout(() => { c.wrap.classList.remove("love"); pickTarget(c); }, 4200);
+    }
+  }
+
+  let lastFly = performance.now(), lastDraw = 0;
+  function fly(now) {
+    const dt = Math.min(0.05, (now - lastFly) / 1000);
+    lastFly = now;
+    for (const c of chars) stepChar(c, now, dt);
+
+    const a = centre(wanda), b = centre(vision);
+    const apart = Math.hypot(a.x - b.x, a.y - b.y);
+    if (apart < MEET_DIST && now > loveCooldown) fallInLove(now);
+    else if (!wanda.seeking && now > nextMeet && now > loveCooldown) startMeet(now);
+    else if (wanda.seeking && now - meetStart > 12000) { // give up if they can't reach each other
+      wanda.seeking = vision.seeking = false;
+      nextMeet = now + 15000;
+    }
+
+    if (now - lastDraw >= FRAME_MS) {
+      lastDraw = now;
+      for (const c of chars) {
+        if (Math.abs(c.vx) > 6) c.face.classList.toggle("flip", c.vx < 0);
+        place(c);
+      }
+    }
+    requestAnimationFrame(fly);
+  }
+
+  for (const c of chars) measure(c);
+  { // start in the bottom corners: Wanda right, Vision left
+    const bw = bounds(wanda), bv = bounds(vision);
+    wanda.px = bw.maxX - 10; wanda.py = bw.maxY - 10;
+    vision.px = bv.minX + 10; vision.py = bv.maxY - 10;
+  }
+  for (const c of chars) place(c);
+  addEventListener("resize", () => { for (const c of chars) { measure(c); place(c); } });
+  if (!reduce) { for (const c of chars) pickTarget(c); requestAnimationFrame(fly); }
+
+  // ---- snowfall ----
+  const cv = $("snow"), ctx = cv.getContext("2d");
+  const snowColor = tok("--snow", "#fff");
+  let W = 0, H = 0, flakes = [];
+  function makeFlake(anywhere) {
+    const z = Math.random();
+    return {
+      x: Math.random() * W, y: anywhere ? Math.random() * H : -6,
+      r: 0.6 + z * 1.9, z, vy: 0.25 + z * 0.8,
+      phase: Math.random() * Math.PI * 2, sway: 0.004 + Math.random() * 0.008,
+      a: 0.15 + z * 0.45
+    };
+  }
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(140, (W * H) / 10000) * (reduce ? 0.4 : 1));
+    flakes = Array.from({ length: n }, () => makeFlake(true));
+    draw();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = snowColor;
+    for (const f of flakes) {
+      ctx.globalAlpha = f.a;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  let last = performance.now(), t = 0;
+  function step(now) {
+    const dt = Math.min(3, (now - last) / 16.67);
+    last = now; t += dt;
+    const wind = Math.sin(t * 0.002) * 0.35;
+    for (const f of flakes) {
+      f.phase += f.sway * dt;
+      f.y += f.vy * dt;
+      f.x += (Math.sin(f.phase) * 0.3 + wind) * f.z * dt;
+      if (f.y > H + 6) Object.assign(f, makeFlake(false));
+      if (f.x > W + 6) f.x = -6; else if (f.x < -6) f.x = W + 6;
+    }
+    draw();
+    requestAnimationFrame(step);
+  }
+  addEventListener("resize", resize);
+  resize();
+  if (!reduce) requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
